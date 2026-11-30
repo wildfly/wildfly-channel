@@ -50,11 +50,6 @@ public class Channel {
     private Boolean gpgCheck;
     private List<String> gpgUrls;
 
-    // no-arg constructor for maven plugins
-    public Channel() {
-        schemaVersion = ChannelMapper.CURRENT_SCHEMA_VERSION;
-    }
-
     /**
      * Representation of a Channel resource using the current schema version.
      *
@@ -95,11 +90,25 @@ public class Channel {
         this.description = description;
         this.vendor = vendor;
         this.repositories = (repositories != null) ? repositories : emptyList();
+        if (this.repositories.isEmpty() && requiresRepositories(schemaVersion)) {
+            throw new IllegalArgumentException("The channel " + (name != null ? "[" + name + "] " : "")
+                    + "has to define at least one repository.");
+        }
         this.blocklistCoordinate = blocklistCoordinate;
         this.manifestCoordinate = manifestCoordinate;
         this.noStreamStrategy = (noStreamStrategy != null) ? noStreamStrategy: NoStreamStrategy.NONE;
         this.gpgCheck = gpgCheck;
         this.gpgUrls = (gpgUrls != null) ? gpgUrls : emptyList();
+    }
+
+    /**
+     * The {@code repositories} field was introduced in the 2.0.0 schema, where it is required and has to contain
+     * at least one entry. Channels using the older 1.0.0 schema have no way to express repositories, so they are
+     * exempted from the check to keep them readable.
+     */
+    private static boolean requiresRepositories(String schemaVersion) {
+        return schemaVersion == null
+                || VersionMatcher.COMPARATOR.compare(schemaVersion, ChannelMapper.SCHEMA_VERSION_2_0_0) >= 0;
     }
 
     public String getSchemaVersion() {
