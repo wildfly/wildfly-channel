@@ -78,13 +78,18 @@ public class GpgSignatureValidatorTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        pgpValidKeys = PGPainless.generateKeyRing().simpleRsaKeyRing("Test <test@test.org>", RsaLength._4096);
-        pgpAttackerKeys = PGPainless.generateKeyRing().simpleRsaKeyRing("Fake <fake@test.org>", RsaLength._4096);
+        pgpValidKeys = PGPainless.generateKeyRing()
+                .simpleRsaKeyRing("Test <test@test.org>", RsaLength._4096)
+                .getPGPSecretKeyRing();
+        pgpAttackerKeys = PGPainless.generateKeyRing()
+                .simpleRsaKeyRing("Fake <fake@test.org>", RsaLength._4096)
+                .getPGPSecretKeyRing();
         pgpExpiredKeys = PGPainless.buildKeyRing()
                 .setPrimaryKey(KeySpec.getBuilder(KeyType.RSA(RsaLength._4096), KeyFlag.CERTIFY_OTHER, KeyFlag.SIGN_DATA, KeyFlag.ENCRYPT_COMMS))
                 .addUserId("Test <test@test.org>")
-                .setExpirationDate(new Date(System.currentTimeMillis()+1_000))
-                .build();
+                .setExpirationDate(new Date(System.currentTimeMillis()+10_000))
+                .build()
+                .getPGPSecretKeyRing();
 
         keystore = new TestKeystore();
         validator = new GpgSignatureValidator(keystore);
@@ -125,13 +130,13 @@ public class GpgSignatureValidatorTest {
     public void expiredSignatureReturnsError() throws Exception {
         keystore.using(pgpExpiredKeys);
 
-        // the certificate has to have an expiry date at least now()+1 second, otherwise it's treated as never-expiring
+        final File signatureFile = signFile(artifactFile, pgpExpiredKeys);
+
+        // Wait until the certificate expires after creating a valid signature.
         // wait for certificate to expire
         while (!isExpired(pgpExpiredKeys.getPublicKey())) {
             Thread.sleep(100);
         }
-
-        final File signatureFile = signFile(artifactFile, pgpExpiredKeys);
 
         Assertions.assertThat(validator.validateSignature(anArtifact, artifactInputStream, new FileInputStream(signatureFile), Collections.emptyList()))
                 .extracting(
@@ -153,7 +158,8 @@ public class GpgSignatureValidatorTest {
                                 .createKeyRevocation()
                                 .withReason(RevocationAttributes.Reason.KEY_COMPROMISED)
                                 .withDescription("The key is revoked"))
-                .done();
+                .done()
+                .getPGPSecretKeyRing();
         keystore.using(pgpExpiredKeys);
 
         Assertions.assertThat(validator.validateSignature(anArtifact, artifactInputStream, signatureInputStream, Collections.emptyList()))
