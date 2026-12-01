@@ -166,12 +166,12 @@ public class VersionResolverFactoryTest {
         RepositorySystem system = mock(RepositorySystem.class);
         RepositorySystemSession session = mock(RepositorySystemSession.class);
 
-        File artifactFile1 = mock(File.class);
+        File artifactFile1 = new File("artifact-file-1");
         ArtifactResult artifactResult1 = new ArtifactResult(new ArtifactRequest());
         Artifact artifact1 = new DefaultArtifact("org.foo", "bar", null, null, "1.0.0", null, artifactFile1);
         artifactResult1.setArtifact(artifact1);
 
-        File artifactFile2 = mock(File.class);
+        File artifactFile2 = new File("artifact-file-2");
         ArtifactResult artifactResult2 = new ArtifactResult(new ArtifactRequest());
         Artifact artifact2 = new DefaultArtifact("org.foo.another", "bar2", null, null, "1.0.0", null, artifactFile2);
         artifactResult2.setArtifact(artifact2);
