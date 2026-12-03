@@ -16,6 +16,7 @@
  */
 package org.wildfly.channel.mapping;
 
+import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,7 +32,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.wildfly.channel.BlocklistCoordinate;
 import org.wildfly.channel.Channel;
+import org.wildfly.channel.ChannelManifestCoordinate;
 import org.wildfly.channel.ChannelMapper;
+import org.wildfly.channel.Repository;
 import org.wildfly.channel.Vendor;
 
 public class ChannelTestCase {
@@ -109,5 +112,59 @@ public class ChannelTestCase {
         Channel channel = ChannelMapper.from(file);
 
         assertTrue(channel.isGpgCheck());
+    }
+
+    @Test
+    public void channelWithoutRepositoriesIsRejected() {
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                new Channel("test_name", "test_desc", null, null,
+                        new ChannelManifestCoordinate("test.channels", "channel"), null,
+                        Channel.NoStreamStrategy.NONE));
+
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                new Channel("test_name", "test_desc", null, emptyList(),
+                        new ChannelManifestCoordinate("test.channels", "channel"), null,
+                        Channel.NoStreamStrategy.NONE));
+    }
+
+    @Test
+    public void builderWithoutRepositoriesIsRejected() {
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                new Channel.Builder()
+                        .setName("test_name")
+                        .setManifestCoordinate("test.channels", "channel")
+                        .build());
+
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+                new Channel.Builder()
+                        .setName("test_name")
+                        .setRepositories(null)
+                        .setManifestCoordinate("test.channels", "channel")
+                        .build());
+    }
+
+    @Test
+    public void builderWithRepositoryIsAccepted() {
+        final Channel channel = new Channel.Builder()
+                .setName("test_name")
+                .addRepository("test", "https://test.org/repository")
+                .setManifestCoordinate("test.channels", "channel")
+                .build();
+
+        assertEquals(List.of(new Repository("test", "https://test.org/repository")), channel.getRepositories());
+    }
+
+    /**
+     * The 1.0.0 schema has no {@code repositories} field, so such channels have to stay readable.
+     */
+    @Test
+    public void legacySchemaChannelWithoutRepositoriesIsAccepted() {
+        ClassLoader tccl = Thread.currentThread().getContextClassLoader();
+        URL file = tccl.getResource("versions/channel-1.0.0.yaml");
+
+        Channel channel = ChannelMapper.from(file);
+
+        assertEquals(ChannelMapper.SCHEMA_VERSION_1_0_0, channel.getSchemaVersion());
+        assertTrue(channel.getRepositories().isEmpty());
     }
 }

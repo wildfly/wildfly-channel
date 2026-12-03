@@ -93,6 +93,7 @@ public class ChannelSessionTestCase {
         for (int i = 0; i < manifests.length; i++) {
             channels.add(new Channel.Builder()
                             .setName("channel-" + i)
+                            .addRepository("test", "test")
                             .setManifestCoordinate("org.channels", "channel" + i, "1.0.0")
                             .setResolveStrategy(strategy)
                             .build());

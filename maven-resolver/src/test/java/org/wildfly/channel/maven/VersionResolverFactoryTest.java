@@ -111,7 +111,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveArtifact(eq(session), any(ArtifactRequest.class))).thenReturn(artifactResult);
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         File resolvedArtifact = resolver.resolveArtifact("org.foo", "bar", null, null, "1.0.0");
         assertEquals(artifactFile, resolvedArtifact);
@@ -125,7 +125,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveArtifact(eq(session), any(ArtifactRequest.class))).thenThrow(ArtifactResolutionException.class);
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         Assertions.assertThrows(UnresolvedMavenArtifactException.class, () -> {
                     resolver.resolveArtifact("org.foo", "does-not-exist", null, null, "1.0.0");
@@ -179,7 +179,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveArtifacts(eq(session), any(List.class))).thenReturn(Arrays.asList(artifactResult1, artifactResult2));
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         final List<ArtifactCoordinate> coordinates = asList(
            new ArtifactCoordinate("org.foo", "bar", null, null, "1.0.0"),
@@ -197,7 +197,7 @@ public class VersionResolverFactoryTest {
         RepositorySystemSession session = mock(RepositorySystemSession.class);
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         List<URL> resolvedURL = resolver.resolveChannelMetadata(List.of(new ChannelCoordinate(new URL("http://test.channel"))));
         assertEquals(new URL("http://test.channel"), resolvedURL.get(0));
@@ -231,7 +231,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveArtifact(eq(session), artifactRequestArgumentCaptor.capture())).thenReturn(artifactResult);
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         List<URL> resolvedURL = resolver.resolveChannelMetadata(List.of(new ChannelCoordinate("org.test", "channel")));
         assertEquals(artifactFile.toURI().toURL(), resolvedURL.get(0));
@@ -253,7 +253,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveArtifact(eq(session), artifactRequestArgumentCaptor.capture())).thenReturn(artifactResult);
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         List<URL> resolvedURL = resolver.resolveChannelMetadata(List.of(new ChannelCoordinate("org.test", "channel", "1.0.0")));
         assertEquals(artifactFile.toURI().toURL(), resolvedURL.get(0));
@@ -314,7 +314,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveMetadata(eq(session), any())).thenReturn(List.of(result1, result2));
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         final String res = resolver.getMetadataLatestVersion("org.foo", "bar");
 
@@ -334,7 +334,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveMetadata(eq(session), any())).thenReturn(List.of(result));
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         Assertions.assertThrows(UnresolvedMavenArtifactException.class, () -> {
             resolver.getMetadataLatestVersion("org.foo", "bar");
@@ -350,7 +350,7 @@ public class VersionResolverFactoryTest {
         when(system.resolveMetadata(eq(session), any())).thenReturn(List.of(result));
 
         VersionResolverFactory factory = new VersionResolverFactory(system, session);
-        MavenVersionsResolver resolver = factory.create(new Channel());
+        MavenVersionsResolver resolver = factory.create(testChannel());
 
         Assertions.assertThrows(UnresolvedMavenArtifactException.class, () -> {
             resolver.getMetadataLatestVersion("org.foo", "bar");
@@ -379,6 +379,11 @@ public class VersionResolverFactoryTest {
            .setFile(tempFile.toFile());
         result.setMetadata(metadata);
         return result;
+    }
+
+    // the repository is never contacted, the RepositorySystem is mocked
+    private static Channel testChannel() {
+        return new Channel.Builder().addRepository("test", "file://test").build();
     }
 }
 
