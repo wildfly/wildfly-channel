@@ -53,7 +53,7 @@ jobs:
     - uses: actions/setup-java@v6
       with:
         java-version: "${{ matrix.jdk }}"
-        distribution: 'adopt'
+        distribution: temurin
         cache: maven
     - name: coverage
       run: mvn -B verify --file pom.xml -Pcoverage
