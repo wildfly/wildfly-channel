@@ -59,9 +59,8 @@
         <version.maven.resolver-api>2.0.26</version.maven.resolver-api>
         <version.maven.repository.metadata>3.9.9</version.maven.repository.metadata>
 
-        <!-- Repository Deployment Settings -->
-        <nexus.repository.staging>wildfly-staging</nexus.repository.staging>
-        <nexus.staging.tag>wildfly-channel-${project.version}</nexus.staging.tag>
+        <!-- Publish release:perform artifacts through Maven Central, not JBoss Nexus. -->
+        <releaseProfiles>central-release</releaseProfiles>
     </properties>
 
     <dependencyManagement>
