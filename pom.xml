@@ -57,7 +57,7 @@
         <version.org.pgpainless>2.0.5</version.org.pgpainless>
         <version.release.plugin>3.3.1</version.release.plugin>
         <version.maven.resolver-api>2.0.26</version.maven.resolver-api>
-        <version.maven.repository.metadata>3.9.9</version.maven.repository.metadata>
+        <version.maven.repository.metadata>3.10.2</version.maven.repository.metadata>
 
         <!-- Publish release:perform artifacts through Maven Central, not JBoss Nexus. -->
         <releaseProfiles>central-release</releaseProfiles>
